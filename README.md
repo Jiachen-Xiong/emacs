@@ -1,7 +1,8 @@
 # Doom Emacs 个人配置（Jiachen-Xiong）
 
 用户是 Vim 编辑风格（以 LazyVim 为标杆），日常环境 Debian 13 + niri + kitty(fish)。
-本仓库只含 Doom 的私人配置（本目录 `~/.config/doom` 下三个文件），
+本仓库只含 Doom 的私人配置（本目录下 `init.el`、`config.el`、`packages.el`
+及汉化词条表 `which-key-zh.el` / `which-key-zh-modes.el`），
 **Doom 本体和几百个插件不在仓库里**，恢复时由第 3 步自动拉取。
 
 已验证环境：Emacs 30.1（Debian 13 包）+ Doom 2.2.4，启动约 0.2s，`doom doctor` 全绿。
@@ -92,8 +93,14 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
   覆盖顶层、缓冲区、文件、Git、代码、搜索、窗口、帮助等所有子菜单）
   - 实现方式：`doom-wk-zh-alist` 词条表 + 运行时转成
     `which-key-replacement-alist` 正则规则（锚定整条描述）
-  - 覆盖范围不含：局部模式菜单（`,` 开头，随语言/模式变化），需要时再补
+  - 覆盖范围不含：magit 面板（transient 菜单，刻意不翻）、
+    c/sh 模式（Doom 本就没有局部领导键菜单）
   - 新增翻译：往 `doom-wk-zh-alist` 里加 `("英文描述" . "中文")` 即可
+- `which-key-zh-modes.el`：模式局部菜单（`SPC m`）汉化，同样表驱动
+  - 覆盖 org（表格/计时/附件/归档/链接等约 130 条）、rust（cargo 系列）、
+    markdown（标题/加粗/预览等）、dired（隐藏杂项文件）
+  - 语法同上：往 `doom-wk-zh-modes-alist` 加词条；与全局表分开，
+    避免通用词（如 "all"）误替换其他菜单
 - `init.el` 改动：在默认基础上开启了 `(lsp +eglot)`（LSP 客户端走 eglot）、
   `(cc +lsp)`（C/C++，配 clangd）、`(rust +lsp)`（Rust，配 rust-analyzer）、
   `eshell`、`vterm`（终端）

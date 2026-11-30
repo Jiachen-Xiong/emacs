@@ -5,6 +5,7 @@
 **Doom 本体和几百个插件不在仓库里**，恢复时由第 3 步自动拉取。
 
 已验证环境：Emacs 30.1（Debian 13 包）+ Doom 2.2.4，启动约 0.2s，`doom doctor` 全绿。
+LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接成功。
 
 ## 先决条件
 
@@ -18,11 +19,13 @@
 1. 装系统依赖：
 
    ```bash
-   sudo apt install emacs git ripgrep fd-find shellcheck discount
+   sudo apt install emacs git ripgrep fd-find shellcheck discount clangd
    ```
 
    - `fd-find` 在 Debian 里的可执行文件叫 `fdfind`，若 `fd` 命令不存在，补软链：
      `ln -s "$(command -v fdfind)" ~/.local/bin/fd`
+   - Rust 工具链：需要 rustup 装的 stable（含 rust-analyzer，位于 `~/.cargo/bin`），
+     没有则 `apt install rust-analyzer` 兜底
 
 2. 克隆 Doom 本体（约 1 分钟）：
 
@@ -83,8 +86,18 @@
   - `doom-font`：JetBrainsMono Nerd Font，15 号
   - `which-key-replacement-alist`：把 `SPC` 第一层菜单翻成中文
     （只翻第一层，子菜单仍是英文，属预期行为）
-- `init.el` / `packages.el`：Doom 默认，未改
+- `init.el` 改动：在默认基础上开启了 `(lsp +eglot)`（LSP 客户端走 eglot）、
+  `(cc +lsp)`（C/C++，配 clangd）、`(rust +lsp)`（Rust，配 rust-analyzer）
+- `packages.el`：Doom 默认，未改
 - 编辑风格：Doom 默认 evil（Vim 按键），无需额外设置
+
+### LSP 使用注意
+
+- 打开 C/Rust 文件后，eglot 要等你**按下一次键**才会启动语言服务器
+  （Emacs 30 的 `eglot-ensure` 挂在 `post-command-hook` 上，等首个用户命令），
+  属正常现象；headless/daemon 下不会自动连接，需模拟一次按键才可测试
+- C 项目有 `compile_commands.json`（如 cmake 生成）时补全和跳转更准，没有也能用
+- 验证方式：打开 `.c` 文件按任意键，`M-x eglot-events-buffer` 能看到服务器日志
 
 改完 `config.el` 重启 Emacs 生效；只有动 `init.el`/`packages.el` 加插件才需要 `doom sync`。
 

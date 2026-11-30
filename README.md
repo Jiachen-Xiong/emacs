@@ -128,6 +128,13 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
   ```
 
 - 行距：`line-spacing 0.1`（大字号下不挤）
+- 内边距：`internal-border-width 16`（借鉴 nano-emacs 的留白思路）
+- 极简 modeline：高度 52 适配 40 号字，隐藏次模式/字数
+- 像素级平滑滚动：`pixel-scroll-precision-mode`
+- 仪表盘菜单中文化：重定义 `+dashboard-menu-sections`
+- 美化包（`packages.el`，改后需 `doom sync`）：
+  `nerd-icons-dired`（dired 文件图标）、`rainbow-delimiters`（括号分层着色）、
+  `org-modern`（org 现代排版 + 隐藏强调标记）
 - 预览其他主题：`SPC h t`（consult-theme，方向键实时预览，回车选定）
 
 ## 桌面层：和 niri 的集成（当前机器专属，不在本仓库）

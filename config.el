@@ -44,6 +44,67 @@
 ;; 大字号下行距稍放开，不挤
 (setq-default line-spacing 0.1)
 
+;; ---- 美化：借鉴 nano-emacs / elegant-emacs ----
+;; 窗口内边距，给内容留呼吸空间（仅 pgtk 生效）
+(when (featurep 'pgtk)
+  (add-to-list 'default-frame-alist '(internal-border-width . 16)))
+
+;; 极简 modeline：适配 40 号字，去掉占位的次要信息
+(setq doom-modeline-height 52
+      doom-modeline-minor-modes nil
+      doom-modeline-enable-word-count nil
+      doom-modeline-buffer-file-name-style 'relative-from-project)
+
+;; 像素级平滑滚动
+(pixel-scroll-precision-mode 1)
+
+;; 仪表盘菜单中文化（Doom 默认英文，重定义按钮表）
+(setq +dashboard-menu-sections
+      '(("最近文件"
+         :icon (nerd-icons-faicon "nf-fa-file_text" :face '+dashboard-menu-title)
+         :action recentf-open-files)
+        ("恢复上次会话"
+         :icon (nerd-icons-octicon "nf-oct-history" :face '+dashboard-menu-title)
+         :when (cond ((modulep! :ui workspaces)
+                      (file-exists-p (expand-file-name persp-auto-save-fname persp-save-dir)))
+                     ((require 'desktop nil t)
+                      (file-exists-p (desktop-full-file-name))))
+         :action doom/quickload-session)
+        ("打开日程"
+         :icon (nerd-icons-octicon "nf-oct-calendar" :face '+dashboard-menu-title)
+         :when (fboundp 'org-agenda)
+         :action org-agenda)
+        ("打开项目"
+         :icon (nerd-icons-octicon "nf-oct-briefcase" :face '+dashboard-menu-title)
+         :action projectile-switch-project)
+        ("跳到书签"
+         :icon (nerd-icons-octicon "nf-oct-bookmark" :face '+dashboard-menu-title)
+         :action bookmark-jump)
+        ("打开私人配置"
+         :icon (nerd-icons-octicon "nf-oct-tools" :face '+dashboard-menu-title)
+         :when (file-directory-p doom-user-dir)
+         :action doom/open-private-config)
+        ("打开帮助文档"
+         :icon (nerd-icons-octicon "nf-oct-book" :face '+dashboard-menu-title)
+         :action doom/help)))
+
+;; dired 显示文件图标
+(use-package! nerd-icons-dired
+  :hook (dired-mode . nerd-icons-dired-mode))
+
+;; 括号按层级着色（写 C/Rust 好看且有用）
+(use-package! rainbow-delimiters
+  :hook (prog-mode . rainbow-delimiters-mode))
+
+;; org 现代排版：隐藏强调标记、星号换圆点（借鉴 elegant-emacs）
+(use-package! org-modern
+  :hook (org-mode . org-modern-mode)
+  :config
+  (setq org-hide-emphasis-markers t
+        org-modern-star 'replace
+        org-startup-indented t
+        org-ellipsis " ▾"))
+
 ;; There are two ways to load a theme. Both assume the theme is installed and
 ;; available. You can either set `doom-theme' or manually load a theme with the
 ;; `load-theme' function. (doom-theme 在上方外观区块设置)

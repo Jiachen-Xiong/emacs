@@ -8,6 +8,11 @@
 ;;
 ;; Use 'C-h f package\!' to look up documentation for the `package!' macro.
 
+;; 美化相关
+(package! nerd-icons-dired)   ; dired 文件图标
+(package! rainbow-delimiters) ; 括号彩色分层
+(package! org-modern)         ; org 现代排版（星级列表、标签、表格）
+
 
 ;; To install SOME-PACKAGE from MELPA, ELPA or emacsmirror:
 ;; (package! some-package)

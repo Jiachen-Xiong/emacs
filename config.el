@@ -129,12 +129,40 @@
   (consult-ripgrep nil "\\b\\(TODO\\|FIXME\\|HACK\\|XXX\\|NOTE\\)\\b"))
 (map! :leader :desc "搜索 TODO 标记" "s c" #'+search-todos)
 
-;; LSP 行内提示（C/C++ 不开，跟 nvim 习惯一致）
+;; LSP 行内提示（C/C++ 不开，跟 nvim 习惯一致；已开的也强制关掉）
 (after! eglot
   (defun +eglot-inlay-hints-maybe ()
-    (unless (derived-mode-p 'c-mode 'c++-mode 'objc-mode 'c-ts-mode 'c++-ts-mode)
+    (if (derived-mode-p 'c-mode 'c++-mode 'objc-mode
+                        'c-ts-mode 'c++-ts-mode 'java-mode)
+        (when (bound-and-true-p eglot-inlay-hints-mode)
+          (eglot-inlay-hints-mode -1))
       (eglot-inlay-hints-mode 1)))
   (add-hook 'eglot-managed-mode-hook #'+eglot-inlay-hints-maybe))
+
+;; C/C++ 行为对齐 nvim（LazyVim + clang-format）
+(defun +cc-format-buffer ()
+  "用 clangd 自带的 clang-format 格式化缓冲区（遵循 .clang-format）。"
+  (interactive)
+  (if (and (fboundp 'eglot-managed-p) (eglot-managed-p))
+      (eglot-format-buffer)
+    (user-error "clangd 未连接，先随便按个键让 LSP 启动")))
+
+(defun +cc-format-before-save ()
+  (when (and (fboundp 'eglot-managed-p) (eglot-managed-p))
+    (eglot-format-buffer)))
+
+(defun +cc-setup ()
+  ;; 在 {} 中间回车时只留一个空行（electric-pair 默认会多插一行）
+  (setq-local electric-pair-open-newline-between-pairs nil)
+  ;; 保存时自动格式化，规则吃 ~/.clang-format 或项目内 .clang-format
+  (add-hook 'before-save-hook #'+cc-format-before-save nil t))
+
+(add-hook 'c-mode-common-hook #'+cc-setup)
+(add-hook 'c-ts-mode-hook #'+cc-setup)
+(map! :leader :desc "格式化（clang-format）" "c f" #'+cc-format-buffer)
+
+;; 新建 .c 文件不再自动塞 #include "<同名>.h"（Doom 的 __c 模板）
+(set-file-template! 'c-mode :ignore t)
 
 ;; 缩进参考线（类似 nvim 的 indent-blankline）
 (use-package! indent-bars

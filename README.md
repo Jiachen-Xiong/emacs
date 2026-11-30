@@ -116,6 +116,21 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
 - C 项目有 `compile_commands.json`（如 cmake 生成）时补全和跳转更准，没有也能用
 - 验证方式：打开 `.c` 文件按任意键，`M-x eglot-events-buffer` 能看到服务器日志
 
+### C/C++ 行为（对齐 nvim）
+
+- 新建 `.c` 文件**不会**自动塞 `#include "<同名>.h"`：
+  Doom 的 `file-templates` 模块自带 `__c` 模板，已用
+  `(set-file-template! 'c-mode :ignore t)` 关掉（`.h` 的文件头模板保留）
+- 在 `{}` 中间回车只留**一个空行**：`electric-pair-open-newline-between-pairs`
+  置 nil（默认 t 会多空一行）
+- 格式化统一走 clang-format（clangd 内置），规则依次查找项目内 `.clang-format`
+  → `~/.clang-format`（本机这份与 nvim 里的 `clang-format` 文件同内容：
+  LLVM 风格、4 空格、函数大括号换行）
+  - `SPC c f`：手动格式化（覆盖了 Doom 原本不可用的 apheleia 版本）
+  - 保存时自动格式化：`before-save-hook` + `eglot-format-buffer`；
+    注意 clangd 还没连上时保存不会格式化，按一下键等 LSP 起来即可
+- C/C++ **不显示** clangd 行内提示（`format:` 这类参数名）：eglot 连上后主动强制关闭
+
 ### 终端使用注意
 
 - `SPC o t` 弹窗 vterm（真终端，里面跑系统 fish，和 kitty 一致）；`SPC o T` 在当前窗口开；

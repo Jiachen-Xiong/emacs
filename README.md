@@ -130,6 +130,9 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
   - 保存时自动格式化：`before-save-hook` + `eglot-format-buffer`；
     注意 clangd 还没连上时保存不会格式化，按一下键等 LSP 起来即可
 - C/C++ **不显示** clangd 行内提示（`format:` 这类参数名）：eglot 连上后主动强制关闭
+- C/C++ **关闭 clangd 的 on-type 格式化**：不关的话，输入 `}`/`;` 时 clangd
+  会立刻重排，和 smartparens 自动补括号叠加会让 `{}` 里凭空多一行
+  （用 advice 拦掉 `eglot-format` 的 on-type 调用；保存时的格式化不受影响）
 
 ### 终端使用注意
 

@@ -137,7 +137,20 @@
         (when (bound-and-true-p eglot-inlay-hints-mode)
           (eglot-inlay-hints-mode -1))
       (eglot-inlay-hints-mode 1)))
-  (add-hook 'eglot-managed-mode-hook #'+eglot-inlay-hints-maybe))
+  (add-hook 'eglot-managed-mode-hook #'+eglot-inlay-hints-maybe)
+
+  ;; clangd 的 on-type 格式化会在输入 }/; 时立即重排，
+  ;; 和 smartparens 自动补括号叠加会在 {} 里多出空行；C/C++ 关掉
+  (defun +cc-ignore-on-type-format-a (orig &rest args)
+    (if (and (nth 2 args)
+             (derived-mode-p 'c-mode 'c++-mode 'objc-mode
+                             'c-ts-mode 'c++-ts-mode))
+        nil
+      (apply orig args)))
+  (advice-add #'eglot-format :around #'+cc-ignore-on-type-format-a))
+
+;; 成对括号中间回车不再额外插一行（默认 t，会多空一行）
+(setq-default electric-pair-open-newline-between-pairs nil)
 
 ;; C/C++ 行为对齐 nvim（LazyVim + clang-format）
 (defun +cc-format-buffer ()

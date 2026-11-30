@@ -52,7 +52,25 @@
 ;; 自动补全弹窗别太灵敏：延迟弹出、至少 2 个字符
 (after! corfu
   (setq corfu-auto-delay 0.2
-        corfu-auto-prefix 2))
+        corfu-auto-prefix 2
+        ;; 弹窗出现时预选第一个候选，TAB 直接接受并关闭
+        corfu-preselect 'first
+        ;; 预选候选后关闭占位预览，避免边打字边被填入
+        corfu-preview-current nil
+        ;; 输入已与唯一候选完全一致时直接关掉弹窗（默认会留着等第二次 TAB）
+        corfu-on-exact-match 'quit)
+  ;; Doom 的模块配置在用户配置之后加载，其 map! 会把 TAB 重绑成
+  ;; corfu-next（循环候选），单候选时按了像没反应。加载时直接绑会被盖掉，
+  ;; 所以在每次弹窗建立时兜底改回「TAB 接受当前候选并关闭」。
+  ;; GUI 发 <tab>、终端发 TAB(9)，两个都绑。
+  (defun +corfu-tab-accepts-a (&rest _)
+    (keymap-set corfu-map "<tab>" #'corfu-complete)
+    (keymap-set corfu-map "TAB" #'corfu-complete))
+  (advice-add #'corfu--setup :before #'+corfu-tab-accepts-a))
+
+;; 补全匹配不区分大小写（obj/OBj 都能补出 OBJS；orderless 智能大小写会挡住混写）
+(setq completion-ignore-case t
+      orderless-smart-case nil)
 
 ;; 极简 modeline：高度适配 18 号字，去掉占位的次要信息
 (setq doom-modeline-height 26
@@ -163,7 +181,37 @@
                              'c-ts-mode 'c++-ts-mode))
         nil
       (apply orig args)))
-  (advice-add #'eglot-format :around #'+cc-ignore-on-type-format-a))
+  (advice-add #'eglot-format :around #'+cc-ignore-on-type-format-a)
+
+  ;; Makefile 的 LSP：复用 nvim 侧 mason 安装的 autotools-language-server
+  (add-to-list 'eglot-server-programs
+               '(makefile-mode
+                 . ("/home/sovkos/.local/share/nvim/mason/bin/autotools-language-server")))
+  ;; eglot 连接后会往 CAPF 里塞自己的（对 Makefile 永远零结果），
+  ;; 重新初始化把我们自己的补全链装回去
+  (add-hook 'eglot-managed-mode-hook
+            (lambda ()
+              (when (derived-mode-p 'makefile-mode)
+                (+makefile-init-completion)))))
+
+;; Makefile 补全：内置 CAPF 靠 makefile-pickup-everything 收集的宏/目标表，
+;; 进缓冲区先收集一遍；eglot 的 CAPF 在此模式下永远零结果，会挡住内置补全，
+;; 所以从链里摘掉（诊断/悬停不受影响）。
+;; 注意：这段必须放在 (after! eglot ...) 外面。eglot 是懒加载的，不开 C 文件
+;; 时它不加载，写在 after! 里的 hook 就永远挂不上，补全整体失效。
+(defun +makefile-init-completion ()
+  ;; 目录文件名也当补全目标，但只在真正的文件缓冲区开：pickup 内部用
+  ;; buffer-file-name，非文件缓冲区里打开会直接报 stringp nil。
+  (setq-local makefile-pickup-everything-picks-up-filenames-p
+              (and buffer-file-name t))
+  (makefile-pickup-everything nil)
+  (setq-local completion-at-point-functions
+              (list #'cape-file
+                    #'makefile-completions-at-point
+                    #'cape-dabbrev)))
+(add-hook 'makefile-mode-hook #'+makefile-init-completion)
+;; Doom +eglot 不会自动给 makefile 起 LSP，需自己挂 hook
+(add-hook 'makefile-mode-hook #'eglot-ensure)
 
 ;; 成对括号中间回车不再额外插一行（默认 t，会多空一行）
 (setq-default electric-pair-open-newline-between-pairs nil)

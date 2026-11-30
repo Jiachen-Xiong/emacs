@@ -36,7 +36,7 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
 3. 克隆本配置到 `~/.config/doom`：
 
    ```bash
-   git clone https://github.com/Jiachen-Xiong/doom-config ~/.config/doom
+   git clone https://github.com/Jiachen-Xiong/emacs ~/.config/doom
    ```
 
    - 若目标机器上已有 `~/.config/doom`（doom 生成的模板），先挪到别处再克隆

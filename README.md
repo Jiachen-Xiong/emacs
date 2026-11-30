@@ -87,7 +87,7 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
 ## 配置内容说明
 
 - `config.el`
-  - `doom-font`：JetBrainsMono Nerd Font，24 号
+  - `doom-font`：JetBrainsMono Nerd Font，18 号
   - 通过 `(load! "which-key-zh")` 加载全量菜单汉化
 - `which-key-zh.el`：`SPC` 领导键菜单**全树中文翻译**（368 条词条，
   覆盖顶层、缓冲区、文件、Git、代码、搜索、窗口、帮助等所有子菜单）
@@ -130,7 +130,7 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
   （Debian 装 `emacs-pgtk` 包；命令是 `emacs-pgtk`，app-id 也是 `emacs-pgtk`）
 - 行距：`line-spacing 0.1`（大字号下不挤）
 - 内边距：`internal-border-width 16`（借鉴 nano-emacs 的留白思路）
-- 极简 modeline：高度 34 适配 24 号字，隐藏次模式/字数
+- 极简 modeline：高度 26 适配 18 号字，隐藏次模式/字数
 - 像素级平滑滚动：`pixel-scroll-precision-mode`
 - 仪表盘：无字符画横幅（`+dashboard-functions` 去掉 banner）
 - 关窗保留现场（实测通过）：

@@ -29,7 +29,7 @@
 ;; refresh your font settings. If Emacs still can't find your font, it likely
 ;; wasn't installed correctly. Font issues are rarely Doom issues!
 
-(setq doom-font (font-spec :family "JetBrainsMono Nerd Font" :size 24))
+(setq doom-font (font-spec :family "JetBrainsMono Nerd Font" :size 18))
 
 ;; 外观：配色取自壁纸「上杉绘梨衣-东京塔日落」（暮色玫瑰 #4A303E → #F4D7C8）
 (setq doom-theme 'doom-dracula)
@@ -46,8 +46,8 @@
 (when (featurep 'pgtk)
   (add-to-list 'default-frame-alist '(internal-border-width . 16)))
 
-;; 极简 modeline：高度适配 24 号字，去掉占位的次要信息
-(setq doom-modeline-height 34
+;; 极简 modeline：高度适配 18 号字，去掉占位的次要信息
+(setq doom-modeline-height 26
       doom-modeline-minor-modes nil
       doom-modeline-enable-word-count nil
       doom-modeline-buffer-file-name-style 'relative-from-project)

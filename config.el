@@ -167,17 +167,18 @@
 ;; 成对括号中间回车不再额外插一行（默认 t，会多空一行）
 (setq-default electric-pair-open-newline-between-pairs nil)
 
-;; Doom 默认用 flycheck-popup-tip 气泡显示错误；半透明下气泡背景不可见，
-;; 只剩一片“空行”盖在下面，彻底关掉，错误改在回显区显示
-(after! flycheck-popup-tip
-  (remove-hook 'flycheck-mode-hook #'+syntax-init-popups-h)
-  (defun +flycheck-disable-popup-tip-h ()
-    (when (bound-and-true-p flycheck-popup-tip-mode)
-      (flycheck-popup-tip-mode -1))
-    (setq-local flycheck-display-errors-function
-                #'flycheck-display-error-messages))
-  (add-hook 'flycheck-mode-hook #'+flycheck-disable-popup-tip-h 'append)
-  (setq flycheck-display-errors-function #'flycheck-display-error-messages))
+;; flycheck 气泡：Doom 在 flycheck-mode 启动时用 +syntax-init-popups-h 打开
+;; flycheck-popup-tip；半透明下气泡背景不可见，看起来像错误行下多出一片空行。
+;; 配置加载时就把 Doom 的 hook 拆掉，并在每个 flycheck 缓冲区关掉气泡、改用回显区。
+(defun +flycheck-no-popup-tip-h ()
+  (when (bound-and-true-p flycheck-popup-tip-mode)
+    (flycheck-popup-tip-mode -1))
+  (setq-local flycheck-display-errors-function
+              #'flycheck-display-error-messages))
+
+(remove-hook 'flycheck-mode-hook #'+syntax-init-popups-h)
+(add-hook 'flycheck-mode-hook #'+flycheck-no-popup-tip-h 'append)
+(setq flycheck-display-errors-function #'flycheck-display-error-messages)
 
 ;; C/C++ 行为对齐 nvim（LazyVim + clang-format）
 (defun +cc-format-buffer ()

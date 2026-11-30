@@ -281,6 +281,8 @@
     ("Org export to clipboard" . "导出到剪贴板")
     ;; 打开
     ("Dired" . "文件管理")
+    ("Open eshell here" . "此处开 eshell")
+    ("Toggle eshell popup" . "eshell 弹窗开关")
     ("Select frame" . "选择窗口框")
     ("REPL (same window)" . "REPL（当前窗）")
     ("Agenda" . "议程")

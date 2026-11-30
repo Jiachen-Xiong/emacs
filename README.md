@@ -137,7 +137,9 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
   - 置空 `persp-init-frame-behaviour` 及两个 frame-behaviour-override 变量
   - 移除 `delete-frame-functions`/`server-done-hook` 上的
     `+workspaces-delete-associated-workspace-h`
-  - `initial-buffer-choice` 改为「最近打开的文件缓冲区」，没有才显示启动页
+  - 新窗口一律显示启动页（保留 Doom 默认 `initial-buffer-choice`）；
+    关窗不销毁缓冲区，用「最近文件」或 `SPC ,` 切回即可
+  - 进程重启后同样回启动页，不自动恢复旧会话（`persp-auto-resume-time` 保持 Doom 默认 `-1`）
 - 美化包（`packages.el`，改后需 `doom sync`）：
   `nerd-icons-dired`（dired 文件图标）、`rainbow-delimiters`（括号分层着色）、
   `org-modern`（org 现代排版 + 隐藏强调标记）、`indent-bars`（缩进参考线）

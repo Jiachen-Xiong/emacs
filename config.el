@@ -242,14 +242,5 @@
   (map! :leader :desc "议程菜单" "n a" #'+org-agenda-zh)
   (map! :leader :desc "议程菜单" "o A" #'+org-agenda-zh))
 
-;; 新窗口优先回到最近使用的真实缓冲区（关窗重开不弹回启动页）
-(defun +my/initial-buffer ()
-  "Return the last file-visiting buffer, else the Doom fallback (dashboard)."
-  (or (seq-find (lambda (b) (and (doom-real-buffer-p b) (buffer-file-name b)))
-                (buffer-list))
-      (doom-fallback-buffer)))
-
-(setq initial-buffer-choice #'+my/initial-buffer)
-(add-hook 'doom-init-ui-hook
-          (lambda () (setq initial-buffer-choice #'+my/initial-buffer))
-          'append)
+;; 新窗口一律回启动页（保留 Doom 默认 initial-buffer-choice）；
+;; 旧缓冲区仍在后台，可从最近文件或切换缓冲区回去。

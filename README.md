@@ -136,6 +136,8 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
   - LSP 行内提示：`eglot-inlay-hints-mode`（C/C++ 不开启，沿用 nvim 侧偏好）
   - surround：`evil-surround`（`ys`/`cs`/`ds`，按 evil 缓冲区自动启用）
   - dired 行号：`dired-mode-hook` 启用相对行号（效仿 Tsoding 截图）
+- 议程中文化：`+org-agenda-zh` 中文菜单替换 `SPC n a` / `SPC o A` / 仪表盘「打开日程」；
+  `org-agenda-custom-commands` 的 `n` 指令改为「议程与全部待办」
 - 预览其他主题：`SPC h t`（consult-theme，方向键实时预览，回车选定）
 
 ## 桌面层：和 niri 的集成（当前机器专属，不在本仓库）

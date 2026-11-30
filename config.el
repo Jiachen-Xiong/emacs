@@ -83,7 +83,7 @@
         ("打开日程"
          :icon (nerd-icons-octicon "nf-oct-calendar" :face '+dashboard-menu-title)
          :when (fboundp 'org-agenda)
-         :action org-agenda)
+         :action +org-agenda-zh)
         ("打开项目"
          :icon (nerd-icons-octicon "nf-oct-briefcase" :face '+dashboard-menu-title)
          :action projectile-switch-project)
@@ -208,3 +208,32 @@
 ;; vterm 里用系统 fish，和 kitty 里一致
 (after! vterm
   (setq vterm-shell "/usr/bin/fish"))
+
+;; 中文议程菜单：替换 org 内置英文调度器（SPC n a / SPC o A / 仪表盘“打开日程”）
+(setq org-agenda-custom-commands
+      '(("n" "议程与全部待办" ((agenda "") (alltodo "")))))
+
+(defun +org-agenda-zh ()
+  "中文 org 议程菜单。"
+  (interactive)
+  (let* ((choices '(("a  本周/今日议程" . week)
+                    ("t  全部待办条目" . todos)
+                    ("n  议程 + 全部待办" . both)
+                    ("m  按标签/属性查询" . tags)
+                    ("s  关键字搜索" . search)
+                    ("?  :FLAGGED: 条目" . flagged)
+                    ("#  卡住的项目" . stuck)))
+         (pick (cdr (assoc (completing-read "议程命令: " (mapcar #'car choices))
+                           choices))))
+    (pcase pick
+      ('week (org-agenda-list))
+      ('todos (org-todo-list))
+      ('both (org-agenda nil "n"))
+      ('tags (org-tags-view))
+      ('search (org-search-view))
+      ('flagged (org-tags-view nil "FLAGGED"))
+      ('stuck (org-agenda-list-stuck-projects)))))
+
+(after! org
+  (map! :leader :desc "议程菜单" "n a" #'+org-agenda-zh)
+  (map! :leader :desc "议程菜单" "o A" #'+org-agenda-zh))

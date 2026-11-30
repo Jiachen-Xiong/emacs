@@ -125,9 +125,12 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
 - 内边距：`internal-border-width 16`（借鉴 nano-emacs 的留白思路）
 - 极简 modeline：高度 34 适配 24 号字，隐藏次模式/字数
 - 像素级平滑滚动：`pixel-scroll-precision-mode`
-- 仪表盘：无字符画横幅（`+dashboard-functions` 去掉 banner）；
-  关窗保留现场：置 `persp-init-frame-behaviour nil` 并移除
-  `delete-frame-functions`/`server-done-hook` 上的 `+workspaces-delete-associated-workspace-h`
+- 仪表盘：无字符画横幅（`+dashboard-functions` 去掉 banner）
+- 关窗保留现场（实测通过）：
+  - 置空 `persp-init-frame-behaviour` 及两个 frame-behaviour-override 变量
+  - 移除 `delete-frame-functions`/`server-done-hook` 上的
+    `+workspaces-delete-associated-workspace-h`
+  - `initial-buffer-choice` 改为「最近打开的文件缓冲区」，没有才显示启动页
 - 美化包（`packages.el`，改后需 `doom sync`）：
   `nerd-icons-dired`（dired 文件图标）、`rainbow-delimiters`（括号分层着色）、
   `org-modern`（org 现代排版 + 隐藏强调标记）、`indent-bars`（缩进参考线）

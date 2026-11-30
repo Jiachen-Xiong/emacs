@@ -64,7 +64,9 @@
 ;; 关窗保留现场：覆盖 Doom 工作区模块的「帧关闭即销毁工作区」默认行为，
 ;; 让后台守护进程在窗口关闭后仍持有全部缓冲区和分屏。
 (after! persp-mode
-  (setq persp-init-frame-behaviour nil)
+  (setq persp-init-frame-behaviour nil
+        persp-interactive-init-frame-behaviour-override nil
+        persp-emacsclient-init-frame-behaviour-override nil)
   (remove-hook 'delete-frame-functions #'+workspaces-delete-associated-workspace-h)
   (remove-hook 'server-done-hook #'+workspaces-delete-associated-workspace-h))
 
@@ -237,3 +239,15 @@
 (after! org
   (map! :leader :desc "议程菜单" "n a" #'+org-agenda-zh)
   (map! :leader :desc "议程菜单" "o A" #'+org-agenda-zh))
+
+;; 新窗口优先回到最近使用的真实缓冲区（关窗重开不弹回启动页）
+(defun +my/initial-buffer ()
+  "Return the last file-visiting buffer, else the Doom fallback (dashboard)."
+  (or (seq-find (lambda (b) (and (doom-real-buffer-p b) (buffer-file-name b)))
+                (buffer-list))
+      (doom-fallback-buffer)))
+
+(setq initial-buffer-choice #'+my/initial-buffer)
+(add-hook 'doom-init-ui-hook
+          (lambda () (setq initial-buffer-choice #'+my/initial-buffer))
+          'append)

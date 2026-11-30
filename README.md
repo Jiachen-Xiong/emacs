@@ -1,0 +1,101 @@
+# Doom Emacs 个人配置（Jiachen-Xiong）
+
+用户是 Vim 编辑风格（以 LazyVim 为标杆），日常环境 Debian 13 + niri + kitty(fish)。
+本仓库只含 Doom 的私人配置（本目录 `~/.config/doom` 下三个文件），
+**Doom 本体和几百个插件不在仓库里**，恢复时由第 3 步自动拉取。
+
+已验证环境：Emacs 30.1（Debian 13 包）+ Doom 2.2.4，启动约 0.2s，`doom doctor` 全绿。
+
+## 先决条件
+
+- Debian/Ubuntu 机器，可以 `apt install`
+- 网络能访问 github.com 和 MELPA/GNU ELPA
+  - 用户在中国，GitHub 需要 Watt Toolkit 的 hosts 加速，否则直接拒连
+- git 可用
+
+## 恢复步骤（全新机器，按顺序执行）
+
+1. 装系统依赖：
+
+   ```bash
+   sudo apt install emacs git ripgrep fd-find shellcheck discount
+   ```
+
+   - `fd-find` 在 Debian 里的可执行文件叫 `fdfind`，若 `fd` 命令不存在，补软链：
+     `ln -s "$(command -v fdfind)" ~/.local/bin/fd`
+
+2. 克隆 Doom 本体（约 1 分钟）：
+
+   ```bash
+   git clone --depth 1 https://github.com/doomemacs/doomemacs ~/.config/emacs
+   ```
+
+3. 克隆本配置到 `~/.config/doom`：
+
+   ```bash
+   git clone https://github.com/Jiachen-Xiong/doom-config ~/.config/doom
+   ```
+
+   - 若目标机器上已有 `~/.config/doom`（doom 生成的模板），先挪到别处再克隆
+
+4. 执行 Doom 安装（下载插件，5~10 分钟，勿中断）：
+
+   ```bash
+   ~/.config/emacs/bin/doom install --no-env
+   ```
+
+5. 装图标字体（Doom 界面图标用，缺失时 which-key/仪表盘会出现方块）：
+
+   ```bash
+   emacs --batch -L ~/.config/emacs/.local/straight/build-$(emacs --version | head -1 | grep -o '[0-9]*\.[0-9]*')/nerd-icons \
+     -l nerd-icons --eval '(nerd-icons-install-fonts t)'
+   ```
+
+   - 如果上面对 `build-*` 的路径推算不对，直接 `ls ~/.config/emacs/.local/straight/build-*/nerd-icons` 找到实际目录替换
+
+6. 装主字体 JetBrainsMono Nerd Font（字体文件不随仓库走，需手动下载）：
+
+   ```bash
+   mkdir -p ~/.local/share/fonts/JetBrainsMonoNerdFont
+   # 从 https://github.com/ryanoasis/nerd-fonts/releases 下载 JetBrainsMono.zip
+   # 解压到上面目录后：
+   fc-cache -f
+   ```
+
+7. 验证：
+
+   ```bash
+   ~/.config/emacs/bin/doom doctor
+   ```
+
+   - 期望输出最后一行：`Everything seems fine, happy Emacs'ing!`
+   - 若提示缺 shellcheck / markdown：重跑第 1 步
+
+8. 让 `doom` 命令进 PATH（fish 用户）：
+
+   ```bash
+   fish_add_path ~/.config/emacs/bin
+   ```
+
+## 配置内容说明
+
+- `config.el`
+  - `doom-font`：JetBrainsMono Nerd Font，15 号
+  - `which-key-replacement-alist`：把 `SPC` 第一层菜单翻成中文
+    （只翻第一层，子菜单仍是英文，属预期行为）
+- `init.el` / `packages.el`：Doom 默认，未改
+- 编辑风格：Doom 默认 evil（Vim 按键），无需额外设置
+
+改完 `config.el` 重启 Emacs 生效；只有动 `init.el`/`packages.el` 加插件才需要 `doom sync`。
+
+## 日常维护
+
+```bash
+cd ~/.config/doom
+git add -A && git commit -m "说明" && git push
+```
+
+## 注意事项
+
+- 本仓库是**公开**的，不要提交任何 token、密码、私钥
+- 中国网络下所有 GitHub 操作前先开 Watt Toolkit

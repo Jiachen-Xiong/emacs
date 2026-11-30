@@ -86,7 +86,7 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
 ## 配置内容说明
 
 - `config.el`
-  - `doom-font`：JetBrainsMono Nerd Font，32 号
+  - `doom-font`：JetBrainsMono Nerd Font，24 号
   - 通过 `(load! "which-key-zh")` 加载全量菜单汉化
 - `which-key-zh.el`：`SPC` 领导键菜单**全树中文翻译**（368 条词条，
   覆盖顶层、缓冲区、文件、Git、代码、搜索、窗口、帮助等所有子菜单）
@@ -123,9 +123,11 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
   （Debian 装 `emacs-pgtk` 包；命令是 `emacs-pgtk`，app-id 也是 `emacs-pgtk`）
 - 行距：`line-spacing 0.1`（大字号下不挤）
 - 内边距：`internal-border-width 16`（借鉴 nano-emacs 的留白思路）
-- 极简 modeline：高度 42 适配 32 号字，隐藏次模式/字数
+- 极简 modeline：高度 34 适配 24 号字，隐藏次模式/字数
 - 像素级平滑滚动：`pixel-scroll-precision-mode`
-- 仪表盘菜单中文化：重定义 `+dashboard-menu-sections`
+- 仪表盘：无字符画横幅（`+dashboard-functions` 去掉 banner）；
+  关窗保留现场：置 `persp-init-frame-behaviour nil` 并移除
+  `delete-frame-functions`/`server-done-hook` 上的 `+workspaces-delete-associated-workspace-h`
 - 美化包（`packages.el`，改后需 `doom sync`）：
   `nerd-icons-dired`（dired 文件图标）、`rainbow-delimiters`（括号分层着色）、
   `org-modern`（org 现代排版 + 隐藏强调标记）、`indent-bars`（缩进参考线）
@@ -140,11 +142,12 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
 
 改动在 `~/.config/niri/config.kdl`：
 
-- `Mod+M` → `spawn "emacs-pgtk"`：手动唤出 Emacs（未设置开机自启，用户要求沉默）
-- `window-rule { match app-id="Emacs"; match app-id="emacs-pgtk"; open-maximized true }`：
-  Emacs 窗口打开即最大化
+- `spawn-at-startup "emacs-pgtk" "--daemon"`：登录即常驻后台守护进程（无窗口）
+- `Mod+M` → `spawn "emacsclient" "-c" "-a" ""`：连守护进程开窗口；
+  **关窗只断窗口，后台现场保留**，再按 Mod+M 秒回
+- `window-rule`：命中 `app-id` 为 `Emacs` / `emacs` / `emacs-pgtk` 时打开即最大化
 
-回滚方法：删掉上述两处后执行 `niri msg action load-config-file`。
+回滚方法：删掉上述三处后执行 `niri msg action load-config-file`。
 
 改完 `config.el` 重启 Emacs 生效；只有动 `init.el`/`packages.el` 加插件才需要 `doom sync`。
 

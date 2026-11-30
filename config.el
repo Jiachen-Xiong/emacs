@@ -29,7 +29,7 @@
 ;; refresh your font settings. If Emacs still can't find your font, it likely
 ;; wasn't installed correctly. Font issues are rarely Doom issues!
 
-(setq doom-font (font-spec :family "JetBrainsMono Nerd Font" :size 32))
+(setq doom-font (font-spec :family "JetBrainsMono Nerd Font" :size 24))
 
 ;; 外观：配色取自壁纸「上杉绘梨衣-东京塔日落」（暮色玫瑰 #4A303E → #F4D7C8）
 (setq doom-theme 'doom-dracula)
@@ -46,14 +46,27 @@
 (when (featurep 'pgtk)
   (add-to-list 'default-frame-alist '(internal-border-width . 16)))
 
-;; 极简 modeline：高度适配 32 号字，去掉占位的次要信息
-(setq doom-modeline-height 42
+;; 极简 modeline：高度适配 24 号字，去掉占位的次要信息
+(setq doom-modeline-height 34
       doom-modeline-minor-modes nil
       doom-modeline-enable-word-count nil
       doom-modeline-buffer-file-name-style 'relative-from-project)
 
 ;; 像素级平滑滚动
 (pixel-scroll-precision-mode 1)
+
+;; 仪表盘只要菜单和状态，不要字符画横幅
+(setq +dashboard-functions
+      '(+dashboard-widget-shortmenu
+        +dashboard-widget-footer
+        +dashboard-widget-loaded))
+
+;; 关窗保留现场：覆盖 Doom 工作区模块的「帧关闭即销毁工作区」默认行为，
+;; 让后台守护进程在窗口关闭后仍持有全部缓冲区和分屏。
+(after! persp-mode
+  (setq persp-init-frame-behaviour nil)
+  (remove-hook 'delete-frame-functions #'+workspaces-delete-associated-workspace-h)
+  (remove-hook 'server-done-hook #'+workspaces-delete-associated-workspace-h))
 
 ;; 仪表盘菜单中文化（Doom 默认英文，重定义按钮表）
 (setq +dashboard-menu-sections

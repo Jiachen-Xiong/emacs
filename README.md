@@ -84,8 +84,13 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
 
 - `config.el`
   - `doom-font`：JetBrainsMono Nerd Font，15 号
-  - `which-key-replacement-alist`：把 `SPC` 第一层菜单翻成中文
-    （只翻第一层，子菜单仍是英文，属预期行为）
+  - 通过 `(load! "which-key-zh")` 加载全量菜单汉化
+- `which-key-zh.el`：`SPC` 领导键菜单**全树中文翻译**（368 条词条，
+  覆盖顶层、缓冲区、文件、Git、代码、搜索、窗口、帮助等所有子菜单）
+  - 实现方式：`doom-wk-zh-alist` 词条表 + 运行时转成
+    `which-key-replacement-alist` 正则规则（锚定整条描述）
+  - 覆盖范围不含：局部模式菜单（`,` 开头，随语言/模式变化），需要时再补
+  - 新增翻译：往 `doom-wk-zh-alist` 里加 `("英文描述" . "中文")` 即可
 - `init.el` 改动：在默认基础上开启了 `(lsp +eglot)`（LSP 客户端走 eglot）、
   `(cc +lsp)`（C/C++，配 clangd）、`(rust +lsp)`（Rust，配 rust-analyzer）
 - `packages.el`：Doom 默认，未改

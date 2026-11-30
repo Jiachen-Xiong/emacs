@@ -83,37 +83,5 @@
 ;; You can also try 'gd' (or 'C-c c d') to jump to their definition and see how
 ;; they are implemented.
 
-;; which-key 第一层菜单汉化
-(after! which-key
-  (setq which-key-replacement-alist
-        (append
-         '(((nil . "^group:buffer$") . (nil . "缓冲区"))
-           ((nil . "^group:file$") . (nil . "文件"))
-           ((nil . "^group:code$") . (nil . "代码"))
-           ((nil . "^group:git$") . (nil . "Git"))
-           ((nil . "^group:search$") . (nil . "搜索"))
-           ((nil . "^group:project$") . (nil . "项目"))
-           ((nil . "^group:open$") . (nil . "打开"))
-           ((nil . "^group:toggle$") . (nil . "开关"))
-           ((nil . "^group:quit/session$") . (nil . "退出/会话"))
-           ((nil . "^group:window$") . (nil . "窗口"))
-           ((nil . "^group:workspace$") . (nil . "工作区"))
-           ((nil . "^group:help$") . (nil . "帮助"))
-           ((nil . "^group:insert$") . (nil . "插入"))
-           ((nil . "^group:notes$") . (nil . "笔记"))
-           ((nil . "^Actions$") . (nil . "动作"))
-           ((nil . "^Eval expression$") . (nil . "求值表达式"))
-           ((nil . "^Toggle scratch buffer$") . (nil . "临时缓冲区"))
-           ((nil . "^Org Capture$") . (nil . "Org 收集"))
-           ((nil . "^Universal argument$") . (nil . "通用参数"))
-           ((nil . "^Toggle last popup$") . (nil . "上次弹窗"))
-           ((nil . "^Find file$") . (nil . "打开文件"))
-           ((nil . "^Switch workspace buffer$") . (nil . "切工作区文件"))
-           ((nil . "^Switch buffer$") . (nil . "切换缓冲区"))
-           ((nil . "^Switch to last buffer$") . (nil . "上个缓冲区"))
-           ((nil . "^Resume last search$") . (nil . "继续上次搜索"))
-           ((nil . "^Search for symbol in project$") . (nil . "搜项目内符号"))
-           ((nil . "^Search project$") . (nil . "搜项目"))
-           ((nil . "^Find file in project$") . (nil . "项目内找文件"))
-           ((nil . "^Jump to bookmark$") . (nil . "跳到书签")))
-         which-key-replacement-alist)))
+;; which-key 全量汉化，词条表在同目录 which-key-zh.el
+(load! "which-key-zh")

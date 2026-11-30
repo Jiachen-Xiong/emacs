@@ -19,7 +19,7 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
 1. 装系统依赖：
 
    ```bash
-   sudo apt install emacs git ripgrep fd-find shellcheck discount clangd
+   sudo apt install emacs git ripgrep fd-find shellcheck discount clangd libvterm-dev
    ```
 
    - `fd-find` 在 Debian 里的可执行文件叫 `fdfind`，若 `fd` 命令不存在，补软链：
@@ -92,7 +92,9 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
   - 覆盖范围不含：局部模式菜单（`,` 开头，随语言/模式变化），需要时再补
   - 新增翻译：往 `doom-wk-zh-alist` 里加 `("英文描述" . "中文")` 即可
 - `init.el` 改动：在默认基础上开启了 `(lsp +eglot)`（LSP 客户端走 eglot）、
-  `(cc +lsp)`（C/C++，配 clangd）、`(rust +lsp)`（Rust，配 rust-analyzer）
+  `(cc +lsp)`（C/C++，配 clangd）、`(rust +lsp)`（Rust，配 rust-analyzer）、
+  `eshell`、`vterm`（终端）
+- `config.el` 还设置了 `vterm-shell` 为 `/usr/bin/fish`（和用户 kitty 里的 shell 一致）
 - `packages.el`：Doom 默认，未改
 - 编辑风格：Doom 默认 evil（Vim 按键），无需额外设置
 
@@ -103,6 +105,13 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
   属正常现象；headless/daemon 下不会自动连接，需模拟一次按键才可测试
 - C 项目有 `compile_commands.json`（如 cmake 生成）时补全和跳转更准，没有也能用
 - 验证方式：打开 `.c` 文件按任意键，`M-x eglot-events-buffer` 能看到服务器日志
+
+### 终端使用注意
+
+- `SPC o t` 弹窗 vterm（真终端，里面跑系统 fish，和 kitty 一致）；`SPC o T` 在当前窗口开；
+  `SPC o e` 是 eshell（Emacs Lisp 仿 shell，不通 fish 语法，只适合跑简单命令）
+- vterm 首次使用会编译 `vterm-module.so`，依赖 `cmake`/`gcc`/`libvterm-dev`；
+  提示 "Compile it now?" 时选 y，等它编完即可（本机已预编译过）
 
 改完 `config.el` 重启 Emacs 生效；只有动 `init.el`/`packages.el` 加插件才需要 `doom sync`。
 

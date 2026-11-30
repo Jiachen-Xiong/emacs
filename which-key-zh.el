@@ -283,6 +283,8 @@
     ("Dired" . "文件管理")
     ("Open eshell here" . "此处开 eshell")
     ("Toggle eshell popup" . "eshell 弹窗开关")
+    ("Open vterm here" . "此处开 vterm")
+    ("Toggle vterm popup" . "vterm 弹窗开关")
     ("Select frame" . "选择窗口框")
     ("REPL (same window)" . "REPL（当前窗）")
     ("Agenda" . "议程")

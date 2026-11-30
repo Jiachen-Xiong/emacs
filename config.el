@@ -85,3 +85,7 @@
 
 ;; which-key 全量汉化，词条表在同目录 which-key-zh.el
 (load! "which-key-zh")
+
+;; vterm 里用系统 fish，和 kitty 里一致
+(after! vterm
+  (setq vterm-shell "/usr/bin/fish"))

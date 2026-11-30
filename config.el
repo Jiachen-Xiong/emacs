@@ -117,6 +117,26 @@
   (consult-ripgrep nil "\\b\\(TODO\\|FIXME\\|HACK\\|XXX\\|NOTE\\)\\b"))
 (map! :leader :desc "搜索 TODO 标记" "s c" #'+search-todos)
 
+;; LSP 行内提示（C/C++ 不开，跟 nvim 习惯一致）
+(after! eglot
+  (defun +eglot-inlay-hints-maybe ()
+    (unless (derived-mode-p 'c-mode 'c++-mode 'objc-mode 'c-ts-mode 'c++-ts-mode)
+      (eglot-inlay-hints-mode 1)))
+  (add-hook 'eglot-managed-mode-hook #'+eglot-inlay-hints-maybe))
+
+;; 缩进参考线（类似 nvim 的 indent-blankline）
+(use-package! indent-bars
+  :hook (prog-mode . indent-bars-mode)
+  :config
+  (setq indent-bars-color '(highlight :face-bg nil :blend 0.25)
+        indent-bars-pattern "."
+        indent-bars-width-frac 0.15))
+
+;; vim 的 surround（ys/cs/ds 包裹、替换、删除括号引号）
+(after! evil
+  (require 'evil-surround nil t)
+  (add-hook 'evil-local-mode-hook #'evil-surround-mode))
+
 ;; There are two ways to load a theme. Both assume the theme is installed and
 ;; available. You can either set `doom-theme' or manually load a theme with the
 ;; `load-theme' function. (doom-theme 在上方外观区块设置)

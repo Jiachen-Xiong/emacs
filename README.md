@@ -134,7 +134,11 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
 - 仪表盘菜单中文化：重定义 `+dashboard-menu-sections`
 - 美化包（`packages.el`，改后需 `doom sync`）：
   `nerd-icons-dired`（dired 文件图标）、`rainbow-delimiters`（括号分层着色）、
-  `org-modern`（org 现代排版 + 隐藏强调标记）
+  `org-modern`（org 现代排版 + 隐藏强调标记）、`indent-bars`（缩进参考线）
+- 工程功能：
+  - TODO 树：`magit-todos`（`SPC g g` 状态页的 Todos 段）；`SPC s c` 全项目搜 TODO 标记
+  - LSP 行内提示：`eglot-inlay-hints-mode`（C/C++ 不开启，沿用 nvim 侧偏好）
+  - surround：`evil-surround`（`ys`/`cs`/`ds`，按 evil 缓冲区自动启用）
 - 预览其他主题：`SPC h t`（consult-theme，方向键实时预览，回车选定）
 
 ## 桌面层：和 niri 的集成（当前机器专属，不在本仓库）

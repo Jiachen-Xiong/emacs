@@ -100,6 +100,7 @@
         ("打开日程"
          :icon (nerd-icons-octicon "nf-oct-calendar" :face '+dashboard-menu-title)
          :when (fboundp 'org-agenda)
+         :key "SPC o A"
          :action +org-agenda-zh)
         ("打开项目"
          :icon (nerd-icons-octicon "nf-oct-briefcase" :face '+dashboard-menu-title)
@@ -307,9 +308,9 @@
       ('flagged (org-tags-view nil "FLAGGED"))
       ('stuck (org-agenda-list-stuck-projects)))))
 
-(after! org
-  (map! :leader :desc "议程菜单" "n a" #'+org-agenda-zh)
-  (map! :leader :desc "议程菜单" "o A" #'+org-agenda-zh))
+;; 议程菜单按键：不必等 org 加载，否则仪表盘渲染时查不到快捷键
+(map! :leader :desc "议程菜单" "n a" #'+org-agenda-zh)
+(map! :leader :desc "议程菜单" "o A" #'+org-agenda-zh)
 
 ;; 新窗口一律回启动页（保留 Doom 默认 initial-buffer-choice）；
 ;; 旧缓冲区仍在后台，可从最近文件或切换缓冲区回去。

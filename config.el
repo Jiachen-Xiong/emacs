@@ -137,6 +137,10 @@
   (require 'evil-surround nil t)
   (add-hook 'evil-local-mode-hook #'evil-surround-mode))
 
+;; dired 也显示行号（相对行号，跟 Tsoding 截图一致）
+(add-hook 'dired-mode-hook #'display-line-numbers-mode)
+
+
 ;; There are two ways to load a theme. Both assume the theme is installed and
 ;; available. You can either set `doom-theme' or manually load a theme with the
 ;; `load-theme' function. (doom-theme 在上方外观区块设置)

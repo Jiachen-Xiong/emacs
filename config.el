@@ -36,7 +36,7 @@
 
 ;; 背景半透明，让 niri 的壁纸透出来（仅 pgtk 版 Emacs 支持）
 (when (featurep 'pgtk)
-  (add-to-list 'default-frame-alist '(alpha-background . 90)))
+  (add-to-list 'default-frame-alist '(alpha-background . 70)))
 
 ;; 大字号下行距稍放开，不挤
 (setq-default line-spacing 0.1)
@@ -167,9 +167,16 @@
 ;; 成对括号中间回车不再额外插一行（默认 t，会多空一行）
 (setq-default electric-pair-open-newline-between-pairs nil)
 
-;; Doom 默认用 popup-tip 气泡显示 flycheck 错误；半透明窗口下气泡背景
-;; 几乎不可见，只剩一片“空行”盖在错误行下面，改用回显区
-(after! flycheck
+;; Doom 默认用 flycheck-popup-tip 气泡显示错误；半透明下气泡背景不可见，
+;; 只剩一片“空行”盖在下面，彻底关掉，错误改在回显区显示
+(after! flycheck-popup-tip
+  (remove-hook 'flycheck-mode-hook #'+syntax-init-popups-h)
+  (defun +flycheck-disable-popup-tip-h ()
+    (when (bound-and-true-p flycheck-popup-tip-mode)
+      (flycheck-popup-tip-mode -1))
+    (setq-local flycheck-display-errors-function
+                #'flycheck-display-error-messages))
+  (add-hook 'flycheck-mode-hook #'+flycheck-disable-popup-tip-h 'append)
   (setq flycheck-display-errors-function #'flycheck-display-error-messages))
 
 ;; C/C++ 行为对齐 nvim（LazyVim + clang-format）

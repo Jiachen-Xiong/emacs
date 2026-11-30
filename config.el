@@ -31,10 +31,22 @@
 
 (setq doom-font (font-spec :family "JetBrainsMono Nerd Font" :size 40))
 
+;; 外观：配色取自壁纸「上杉绘梨衣-东京塔日落」（暮色玫瑰 #4A303E → #F4D7C8）
+(setq doom-theme 'doom-dracula)
+
+;; 背景半透明，让 niri 的壁纸透出来（仅 pgtk 版 Emacs 支持）
+(when (featurep 'pgtk)
+  (add-to-list 'default-frame-alist '(alpha-background . 88)))
+
+;; 启动页用壁纸裁出的横幅
+(setq fancy-splash-image (expand-file-name "splash.png" doom-user-dir))
+
+;; 大字号下行距稍放开，不挤
+(setq-default line-spacing 0.1)
+
 ;; There are two ways to load a theme. Both assume the theme is installed and
 ;; available. You can either set `doom-theme' or manually load a theme with the
-;; `load-theme' function. This is the default:
-(setq doom-theme 'doom-one)
+;; `load-theme' function. (doom-theme 在上方外观区块设置)
 ;; Specify both a dark and light theme, like so and Doom will choose which one
 ;; to load based on your system light/dark setting:
 ;;

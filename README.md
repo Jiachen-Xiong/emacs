@@ -19,8 +19,11 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
 1. 装系统依赖：
 
    ```bash
-   sudo apt install emacs git ripgrep fd-find shellcheck discount clangd libvterm-dev
+   sudo apt install emacs emacs-pgtk git ripgrep fd-find shellcheck discount clangd libvterm-dev
    ```
+
+   - `emacs-pgtk` 提供半透明背景（Wayland 原生），日常用 `emacs-pgtk` 启动；
+     `emacs`（GTK 版）作保底，不支持透明
 
    - `fd-find` 在 Debian 里的可执行文件叫 `fdfind`，若 `fd` 命令不存在，补软链：
      `ln -s "$(command -v fdfind)" ~/.local/bin/fd`
@@ -113,15 +116,29 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
 - vterm 首次使用会编译 `vterm-module.so`，依赖 `cmake`/`gcc`/`libvterm-dev`；
   提示 "Compile it now?" 时选 y，等它编完即可（本机已预编译过）
 
+## 外观（本机专属细节）
+
+- 主题：`doom-dracula`，配色取自壁纸《上杉绘梨衣-东京塔日落》（暮色玫瑰 #4A303E → #F4D7C8）
+- 背景半透明：`alpha-background 88`，让 niri 壁纸透出——**仅 pgtk 版 Emacs 支持**
+  （Debian 装 `emacs-pgtk` 包；命令是 `emacs-pgtk`，app-id 也是 `emacs-pgtk`）
+- 启动页横幅：`~/.config/doom/splash.png`（不进仓库，按需从任意壁纸生成）：
+
+  ```bash
+  magick ~/Pictures/Wallpapers/某张壁纸.jpg -resize 720x -gravity center -crop 720x280+0+0 +repage ~/.config/doom/splash.png
+  ```
+
+- 行距：`line-spacing 0.1`（大字号下不挤）
+- 预览其他主题：`SPC h t`（consult-theme，方向键实时预览，回车选定）
+
 ## 桌面层：和 niri 的集成（当前机器专属，不在本仓库）
 
-改动在 `~/.config/niri/config.kdl`，三处：
+改动在 `~/.config/niri/config.kdl`：
 
-- `spawn-at-startup "emacs" "--daemon"`：登录即启动 Emacs 守护进程
-- `Mod+M` → `emacsclient -c -a ""`：一键唤出 Emacs 窗口（守护进程在，秒开）
-- `window-rule { match app-id="Emacs"; open-maximized true }`：Emacs 窗口打开即最大化
+- `Mod+M` → `spawn "emacs-pgtk"`：手动唤出 Emacs（未设置开机自启，用户要求沉默）
+- `window-rule { match app-id="Emacs"; match app-id="emacs-pgtk"; open-maximized true }`：
+  Emacs 窗口打开即最大化
 
-回滚方法：删掉上述三处后执行 `niri msg action load-config-file`。
+回滚方法：删掉上述两处后执行 `niri msg action load-config-file`。
 
 改完 `config.el` 重启 Emacs 生效；只有动 `init.el`/`packages.el` 加插件才需要 `doom sync`。
 

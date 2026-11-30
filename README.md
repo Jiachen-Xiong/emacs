@@ -149,6 +149,16 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
 
 改完 `config.el` 重启 Emacs 生效；只有动 `init.el`/`packages.el` 加插件才需要 `doom sync`。
 
+## 笔记工作流（Markdown → ima）
+
+- 笔记目录：`~/notes`，全部是 Markdown（`模板.md` 为格式模板）
+- 写：Emacs 里 `SPC .` 打开/新建 `~/notes/YYYY-MM-DD-主题.md`；预览 `M-x markdown-preview`
+- 导入 ima：网页版 https://ima.qq.com/（微信扫码）→ 知识库 → 把 `.md` 文件或整个文件夹拖进去；
+  ima 官方只有 Windows/Mac 客户端，Linux 只能用网页版或微信小程序
+- 写作规范（ima 解析友好）：一条笔记一个主题；标题具体；用 `##` 分小节；
+  命令/代码放代码块；结尾写来源链接
+- 桌面入口：`~/.local/share/applications/ima.desktop`（fuzzel 里搜 "ima" 打开）
+
 ## 日常维护
 
 ```bash

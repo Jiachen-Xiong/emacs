@@ -105,6 +105,18 @@
         org-startup-indented t
         org-ellipsis " ▾"))
 
+;; TODO 树：magit 状态页里列出整个仓库的 TODO/FIXME
+(use-package! magit-todos
+  :after magit
+  :config (magit-todos-mode 1))
+
+;; 快速搜 TODO 标记（项目范围）
+(defun +search-todos ()
+  "Search TODO/FIXME/HACK/NOTE tags across the project."
+  (interactive)
+  (consult-ripgrep nil "\\b\\(TODO\\|FIXME\\|HACK\\|XXX\\|NOTE\\)\\b"))
+(map! :leader :desc "搜索 TODO 标记" "s c" #'+search-todos)
+
 ;; There are two ways to load a theme. Both assume the theme is installed and
 ;; available. You can either set `doom-theme' or manually load a theme with the
 ;; `load-theme' function. (doom-theme 在上方外观区块设置)

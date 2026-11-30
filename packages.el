@@ -13,6 +13,9 @@
 (package! rainbow-delimiters) ; 括号彩色分层
 (package! org-modern)         ; org 现代排版（星级列表、标签、表格）
 
+;; 工程相关
+(package! magit-todos)        ; magit 状态页里的 TODO/FIXME 树
+
 
 ;; To install SOME-PACKAGE from MELPA, ELPA or emacsmirror:
 ;; (package! some-package)

@@ -113,6 +113,16 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
 - vterm 首次使用会编译 `vterm-module.so`，依赖 `cmake`/`gcc`/`libvterm-dev`；
   提示 "Compile it now?" 时选 y，等它编完即可（本机已预编译过）
 
+## 桌面层：和 niri 的集成（当前机器专属，不在本仓库）
+
+改动在 `~/.config/niri/config.kdl`，三处：
+
+- `spawn-at-startup "emacs" "--daemon"`：登录即启动 Emacs 守护进程
+- `Mod+M` → `emacsclient -c -a ""`：一键唤出 Emacs 窗口（守护进程在，秒开）
+- `window-rule { match app-id="Emacs"; open-maximized true }`：Emacs 窗口打开即最大化
+
+回滚方法：删掉上述三处后执行 `niri msg action load-config-file`。
+
 改完 `config.el` 重启 Emacs 生效；只有动 `init.el`/`packages.el` 加插件才需要 `doom sync`。
 
 ## 日常维护

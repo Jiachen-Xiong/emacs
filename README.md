@@ -144,7 +144,8 @@ LSP 走 eglot：C/C++ 用 clangd，Rust 用 rust-analyzer，均已实测连接�
 ## 外观（本机专属细节）
 
 - 主题：`doom-dracula`，配色取自壁纸《上杉绘梨衣-东京塔日落》（暮色玫瑰 #4A303E → #F4D7C8）
-- 背景半透明：`alpha-background 50`，让 niri 壁纸透出——**仅 pgtk 版 Emacs 支持**
+- 背景半透明：`alpha-background 90`，让 niri 壁纸透出——**仅 pgtk 版 Emacs 支持**
+  （50 太透时打字/重绘明显卡，实测 90 顺滑得多；透明度与顺滑此消彼长）
   （Debian 装 `emacs-pgtk` 包；命令是 `emacs-pgtk`，app-id 也是 `emacs-pgtk`）
 - 行距：`line-spacing 0.1`（大字号下不挤）
 - 内边距：`internal-border-width 16`（借鉴 nano-emacs 的留白思路）

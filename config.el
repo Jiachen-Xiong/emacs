@@ -36,7 +36,7 @@
 
 ;; 背景半透明，让 niri 的壁纸透出来（仅 pgtk 版 Emacs 支持）
 (when (featurep 'pgtk)
-  (add-to-list 'default-frame-alist '(alpha-background . 50)))
+  (add-to-list 'default-frame-alist '(alpha-background . 90)))
 
 ;; 大字号下行距稍放开，不挤
 (setq-default line-spacing 0.1)
@@ -46,6 +46,14 @@
 (when (featurep 'pgtk)
   (add-to-list 'default-frame-alist '(internal-border-width . 16)))
 
+;; 流畅度：默认 0.8MB 的 GC 阈值在 eglot + 自动补全下会频繁卡顿
+(setq gc-cons-threshold (* 64 1024 1024))
+
+;; 自动补全弹窗别太灵敏：延迟弹出、至少 2 个字符
+(after! corfu
+  (setq corfu-auto-delay 0.2
+        corfu-auto-prefix 2))
+
 ;; 极简 modeline：高度适配 18 号字，去掉占位的次要信息
 (setq doom-modeline-height 26
       doom-modeline-minor-modes nil
@@ -54,6 +62,13 @@
 
 ;; 像素级平滑滚动
 (pixel-scroll-precision-mode 1)
+;; 滚动动画/手感（对齐 nvim 的顺滑观感）
+(setq pixel-scroll-precision-interpolate-page t     ; PgUp/PgDn 也做插值动画
+      pixel-scroll-precision-use-momentum t        ; 滚轮/触控板带惯性
+      pixel-scroll-precision-large-scroll-height 40 ; 大跨度滚动也插值
+      scroll-conservatively 101                    ; 不突然跳屏重排
+      scroll-margin 3                              ; 光标离边留 3 行
+      scroll-preserve-screen-position 'always)     ; 翻页后光标保持屏幕位置
 
 ;; 仪表盘只要菜单和状态，不要字符画横幅
 (setq +dashboard-functions
@@ -151,6 +166,11 @@
 
 ;; 成对括号中间回车不再额外插一行（默认 t，会多空一行）
 (setq-default electric-pair-open-newline-between-pairs nil)
+
+;; Doom 默认用 popup-tip 气泡显示 flycheck 错误；半透明窗口下气泡背景
+;; 几乎不可见，只剩一片“空行”盖在错误行下面，改用回显区
+(after! flycheck
+  (setq flycheck-display-errors-function #'flycheck-display-error-messages))
 
 ;; C/C++ 行为对齐 nvim（LazyVim + clang-format）
 (defun +cc-format-buffer ()

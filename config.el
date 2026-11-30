@@ -36,7 +36,7 @@
 
 ;; 背景半透明，让 niri 的壁纸透出来（仅 pgtk 版 Emacs 支持）
 (when (featurep 'pgtk)
-  (add-to-list 'default-frame-alist '(alpha-background . 88)))
+  (add-to-list 'default-frame-alist '(alpha-background . 50)))
 
 ;; 大字号下行距稍放开，不挤
 (setq-default line-spacing 0.1)

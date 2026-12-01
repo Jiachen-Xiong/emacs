@@ -59,6 +59,10 @@
         corfu-preview-current nil
         ;; 输入已与唯一候选完全一致时直接关掉弹窗（默认会留着等第二次 TAB）
         corfu-on-exact-match 'quit)
+  ;; RET 一律不插入候选：弹窗开着也直接透传（buffer 里换行、minibuffer 里
+  ;; 提交执行），接受候选只用 TAB。否则 minibuffer 里输入 make 会被预选候选
+  ;; Makefile 劫持，回车只补全、发不出命令。
+  (setq +corfu-want-ret-to-confirm nil)
   ;; Doom 的 map! 把 TAB 绑成 corfu-next（循环候选），而且绑在 evil 插状态
   ;; 对 corfu-map 做的「Auxiliary keymap」副本上；那张副本在按键链里排在
   ;; corfu-map 前面，所以 keymap-set corfu-map 改了也不生效。
@@ -401,3 +405,88 @@
 
 ;; 新窗口一律回启动页（保留 Doom 默认 initial-buffer-choice）；
 ;; 旧缓冲区仍在后台，可从最近文件或切换缓冲区回去。
+
+;; evil 标记可视化：m a 设的 mark 显示在左侧边栏（margin），不挤动正文。
+;; 现成插件只能画在正文字符串里（会右移该行），所以自己画。
+(defvar +evil-marks--overlays nil)
+(make-variable-buffer-local '+evil-marks--overlays)
+(defvar +evil-marks--last-sig nil)
+(make-variable-buffer-local '+evil-marks--last-sig)
+
+(defface +evil-marks-face
+  '((t :foreground "#ff79c6" :weight bold))
+  "Face for evil marks shown in the left margin.")
+
+(defun +evil-marks--collect ()
+  "收集当前缓冲区里的标记，返回 ((行首位置 . 字母串) ...)。"
+  (let ((table (make-hash-table :test 'eql))
+        result)
+    (dolist (alist (list evil-markers-alist (default-value 'evil-markers-alist)))
+      (dolist (pair alist)
+        (let ((char (car pair))
+              (m (cdr pair)))
+          (when (and (markerp m)
+                     (not (memq char '(?\[ ?\] ?^)))
+                     (eq (marker-buffer m) (current-buffer)))
+            (let ((pos (marker-position m)))
+              (when pos
+                (let ((bol (save-excursion
+                             (goto-char pos)
+                             (line-beginning-position))))
+                  (push char (gethash bol table)))))))))
+    (maphash (lambda (bol chars)
+               (let ((letters (apply #'string (sort chars #'<))))
+                 (push (cons bol (substring letters 0 (min 2 (length letters))))
+                       result)))
+             table)
+    (sort result (lambda (a b) (< (car a) (car b))))))
+
+(defun +evil-marks--set-margin (width)
+  (unless (eql left-margin-width width)
+    (setq-local left-margin-width width)
+    (dolist (win (get-buffer-window-list (current-buffer) nil t))
+      (set-window-margins win width (or (cdr (window-margins win)) 0)))))
+
+(defun +evil-marks--render ()
+  (let ((entries (+evil-marks--collect)))
+    (unless (equal entries +evil-marks--last-sig)
+      (setq +evil-marks--last-sig entries)
+      (mapc #'delete-overlay +evil-marks--overlays)
+      (setq +evil-marks--overlays nil)
+      (dolist (entry entries)
+        (let ((ov (make-overlay (car entry) (car entry))))
+          (overlay-put ov 'before-string
+                       (propertize " " 'display
+                                   `((margin left-margin)
+                                     ,(propertize (cdr entry)
+                                                  'face '+evil-marks-face))))
+          (push ov +evil-marks--overlays)))
+      (+evil-marks--set-margin (if entries 2 0)))))
+
+(defun +evil-marks--clear ()
+  (mapc #'delete-overlay +evil-marks--overlays)
+  (setq +evil-marks--overlays nil
+        +evil-marks--last-sig nil)
+  (+evil-marks--set-margin 0))
+
+(defun +evil-marks--refresh ()
+  (when (bound-and-true-p evil-local-mode)
+    (+evil-marks--render)))
+
+(define-minor-mode +evil-marks-mode
+  "Show evil marks in the left margin."
+  :global t
+  :group 'evil
+  (if +evil-marks-mode
+      (progn
+        (add-hook 'post-command-hook #'+evil-marks--refresh)
+        (dolist (buf (buffer-list))
+          (with-current-buffer buf
+            (when (bound-and-true-p evil-local-mode)
+              (+evil-marks--render)))))
+    (remove-hook 'post-command-hook #'+evil-marks--refresh)
+    (dolist (buf (buffer-list))
+      (with-current-buffer buf
+        (+evil-marks--clear)))))
+
+(+evil-marks-mode 1)

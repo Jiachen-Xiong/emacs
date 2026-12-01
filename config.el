@@ -198,15 +198,45 @@
 ;; 所以从链里摘掉（诊断/悬停不受影响）。
 ;; 注意：这段必须放在 (after! eglot ...) 外面。eglot 是懒加载的，不开 C 文件
 ;; 时它不加载，写在 after! 里的 hook 就永远挂不上，补全整体失效。
+(defun +makefile-mark-pickup-stale (&rest _)
+  "打字改动过就把宏/目标表标脏。
+内置的 makefile-completions-at-point 只读现成的 makefile-macro-table，
+而 makefile-need-macro-pickup 仅在 makefile-insert-macro 等命令里复位，
+所以正常敲进去的新宏（如 OBJH = head.h）永远进不了候选。"
+  (setq makefile-need-macro-pickup t
+        makefile-need-target-pickup t))
+
+(defun +makefile-completions-at-point ()
+  "重扫宏/目标后再补全；没标脏时 pickup 自己直接返回，几乎零开销。"
+  (makefile-pickup-macros)
+  (makefile-pickup-targets)
+  (when-let ((capf (makefile-completions-at-point)))
+    (pcase-let ((`(,beg ,_end ,_table . ,plist) capf))
+      ;; make-mode 认定行首补出来的是目标，:exit-function 会硬追一个 ":"；
+      ;; 补的是宏名（写 OBJH = ... 这种定义行）时把它吞掉。$( 里仍走原逻辑。
+      (let ((old (plist-get plist :exit-function))
+            (macros (mapcar #'car makefile-macro-table))
+            (targets (mapcar #'car makefile-target-table))
+            (in-macro-ref (memq (char-before beg) '(?\( ?\{))))
+        (when old
+          (plist-put plist :exit-function
+                     (lambda (str status)
+                       (unless (and (not in-macro-ref)
+                                    (member str macros)
+                                    (not (member str targets)))
+                         (funcall old str status))))))
+      (append (list beg (nth 1 capf) (nth 2 capf)) plist))))
+
 (defun +makefile-init-completion ()
   ;; 目录文件名也当补全目标，但只在真正的文件缓冲区开：pickup 内部用
   ;; buffer-file-name，非文件缓冲区里打开会直接报 stringp nil。
   (setq-local makefile-pickup-everything-picks-up-filenames-p
               (and buffer-file-name t))
   (makefile-pickup-everything nil)
+  (add-hook 'after-change-functions #'+makefile-mark-pickup-stale nil t)
   (setq-local completion-at-point-functions
               (list #'cape-file
-                    #'makefile-completions-at-point
+                    #'+makefile-completions-at-point
                     #'cape-dabbrev)))
 (add-hook 'makefile-mode-hook #'+makefile-init-completion)
 ;; Doom +eglot 不会自动给 makefile 起 LSP，需自己挂 hook

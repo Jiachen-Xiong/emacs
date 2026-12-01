@@ -137,6 +137,10 @@
 (use-package! nerd-icons-dired
   :hook (dired-mode . nerd-icons-dired-mode))
 
+;; SPC e = SPC f f + 回车：find-file 空输入回车拿到的就是 default-directory，
+;; 而 find-file 见目录即转 dired，所以等价写法是直接对它调 find-file。
+(map! :leader :desc "打开当前目录" "e" (cmd! (find-file default-directory)))
+
 ;; 括号按层级着色（写 C/Rust 好看且有用）
 (use-package! rainbow-delimiters
   :hook (prog-mode . rainbow-delimiters-mode))

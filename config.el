@@ -59,14 +59,13 @@
         corfu-preview-current nil
         ;; 输入已与唯一候选完全一致时直接关掉弹窗（默认会留着等第二次 TAB）
         corfu-on-exact-match 'quit)
-  ;; Doom 的模块配置在用户配置之后加载，其 map! 会把 TAB 重绑成
-  ;; corfu-next（循环候选），单候选时按了像没反应。加载时直接绑会被盖掉，
-  ;; 所以在每次弹窗建立时兜底改回「TAB 接受当前候选并关闭」。
-  ;; GUI 发 <tab>、终端发 TAB(9)，两个都绑。
-  (defun +corfu-tab-accepts-a (&rest _)
-    (keymap-set corfu-map "<tab>" #'corfu-complete)
-    (keymap-set corfu-map "TAB" #'corfu-complete))
-  (advice-add #'corfu--setup :before #'+corfu-tab-accepts-a))
+  ;; Doom 的 map! 把 TAB 绑成 corfu-next（循环候选），而且绑在 evil 插状态
+  ;; 对 corfu-map 做的「Auxiliary keymap」副本上；那张副本在按键链里排在
+  ;; corfu-map 前面，所以 keymap-set corfu-map 改了也不生效。
+  ;; 必须用同样的 map! + :gi 才能覆盖它。GUI 发 <tab>、终端发 TAB(9)，都绑。
+  (map! :map corfu-map
+        :gi "TAB"   #'corfu-complete
+        :gi "<tab>" #'corfu-complete))
 
 ;; 补全匹配不区分大小写（obj/OBj 都能补出 OBJS；orderless 智能大小写会挡住混写）
 (setq completion-ignore-case t

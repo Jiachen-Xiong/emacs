@@ -141,6 +141,12 @@
 ;; 而 find-file 见目录即转 dired，所以等价写法是直接对它调 find-file。
 (map! :leader :desc "打开当前目录" "e" (cmd! (find-file default-directory)))
 
+;; ---- 底部命令行（SPC v）----
+;; v s：一次性输入，等价于 SPC p !，命令在项目根跑，输出落在回显区。
+(map! :leader
+      (:prefix ("v" . "命令行")
+       :desc "跑一条命令（项目根）" "s" #'projectile-run-shell-command-in-root))
+
 ;; 括号按层级着色（写 C/Rust 好看且有用）
 (use-package! rainbow-delimiters
   :hook (prog-mode . rainbow-delimiters-mode))
